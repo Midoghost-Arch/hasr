@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>حصر</title>
+<meta name="theme-color" content="#00a86b">
+<meta name="description" content="حصر كميات وأسعار: مشاريع ولوحات، بنود بوحداتها، جدول وإجمالي وتصدير.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="حصر">
+<style>
+  :root{--green:#00a86b;--green-d:#008a57;--green-l:#e7f7f0;--ink:#0f1f1a;--muted:#6b7d76;--line:#e7ecea;--bg:#f4f7f5;--red:#b3261e}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  body{background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+    height:100dvh;overflow:hidden;touch-action:manipulation;-webkit-text-size-adjust:100%}
+  #app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:8px 12px 0}
+  header{display:flex;align-items:center;gap:9px;padding:4px 2px 9px;flex:0 0 auto}
+  header .mark{width:30px;height:30px;border-radius:9px;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
+  header h1{font-size:17.5px;margin:0;font-weight:800;letter-spacing:-.2px}
+  header .back{width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--green-d);
+    font-size:19px;font-weight:800;line-height:1;padding:0 0 2px;cursor:pointer}
+  .view{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+  .scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 0 calc(88px + env(safe-area-inset-bottom));scroll-behavior:smooth}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:9px;display:flex;align-items:center;gap:10px;cursor:pointer}
+  .card .grow{flex:1 1 auto;min-width:0}
+  .card .nm{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .mt{font-size:11.5px;font-weight:800;color:var(--muted);margin-top:3px}
+  .card .tot{font-size:16px;font-weight:800;color:var(--green-d);white-space:nowrap}
+  .card .tot .u{font-size:11px;font-weight:800;color:var(--muted);margin-inline-start:3px}
+  .card .del{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#8b9a94;
+    font-size:12px;font-weight:800;font-family:inherit;padding:0;line-height:1}
+  .card .del:active{background:#ffe2e2;color:var(--red);border-color:#f6dcdc}
+  .bar{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));inset-inline-start:50%;transform:translateX(50%);
+    width:min(496px,calc(100% - 24px));display:flex;gap:8px;z-index:30}
+  .bar button{height:50px;border-radius:15px;border:0;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;padding:0 8px}
+  .bar .prim{flex:1 1 auto;background:var(--green);color:#fff;box-shadow:0 8px 20px rgba(0,168,107,.3)}
+  .bar .ghost{flex:0 0 34%;background:#fff;color:var(--green-d);border:1.5px solid #cfe9dd;box-shadow:0 4px 14px rgba(15,31,26,.08)}
+  .bar .ghost:active{background:var(--green-l)}
+  .bar.slim .ghost{flex:0 0 30%;font-size:14px}
+  .items{max-height:200px;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 9px 3px;margin-bottom:10px;
+    -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),rgba(0,0,0,.15));
+    mask-image:linear-gradient(to bottom,#000 calc(100% - 26px),rgba(0,0,0,.15))}
+  .items .grp{font-size:10.5px;font-weight:800;color:var(--muted);margin:2px 2px 7px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 9px}
+  .chips button{flex:1 1 30%;height:34px;border-radius:11px;border:2px solid var(--line);background:#fff;color:var(--ink);
+    font-family:inherit;font-size:12.5px;font-weight:800;padding:0 4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chips button.on{background:var(--green);border-color:var(--green);color:#fff}
+  .seg3{display:flex;gap:5px;background:#f1f5f3;border-radius:12px;padding:4px;margin-bottom:10px}
+  .seg3 button{flex:1;height:38px;border:0;border-radius:9px;background:transparent;font-family:inherit;font-size:13.5px;font-weight:800;
+    color:var(--muted);padding:0;cursor:pointer}
+  .seg3 button.on{background:var(--green);color:#fff;box-shadow:0 2px 6px rgba(0,168,107,.25)}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .fields .full{grid-column:1 / -1}
+  .fl{position:relative;background:#fff;border:2px solid var(--line);border-radius:12px;padding:5px 9px 4px;padding-inline-end:26px}
+  .fl:focus-within{border-color:var(--green);background:var(--green-l)}
+  .fl>span{display:block;font-size:10.5px;font-weight:800;color:var(--muted);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fl input{width:100%;border:0;background:transparent;font-family:inherit;font-size:19px;font-weight:800;color:var(--ink);
+    padding:2px 0;direction:ltr;text-align:right;outline:none;min-width:0}
+  .fl .x{position:absolute;inset-inline-end:3px;top:3px;width:21px;height:21px;border-radius:50%;border:1px solid var(--line);background:#fff;
+    color:#8b9a94;font-size:11px;font-weight:800;font-family:inherit;display:grid;place-items:center;padding:0;line-height:1;cursor:pointer}
+  .lbl{font-size:11px;font-weight:800;color:var(--muted);margin:0 2px 6px}
+  .res{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:9px;background:var(--green-l);border-radius:12px;padding:7px 12px}
+  .res>span{font-size:12px;font-weight:800;color:var(--green-d);white-space:nowrap}
+  .res b{font-size:26px;font-weight:800;color:var(--green-d);letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .res b .u{font-size:12.5px;font-weight:800;color:#3d5a4f;margin-inline-start:4px;letter-spacing:0}
+  .note{margin:6px 2px 0;font-size:11px;font-weight:800;color:var(--muted);text-align:center}
+  .tbl{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .tbl .hd,.tbl .rw{display:flex;align-items:center;gap:3px;padding:9px 8px;border-bottom:1px solid var(--line)}
+  .tbl .hd{background:var(--green-l);color:var(--green-d);font-size:10.5px;font-weight:800}
+  .tbl .rw:last-child{border-bottom:0}
+  .tbl .rw{cursor:pointer}
+  .tbl .nm{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tbl .q{flex:0 0 78px;font-size:11.5px;font-weight:800;color:#3d5a4f;text-align:center;white-space:nowrap}
+  .tbl .pr{flex:0 0 58px;font-size:11.5px;font-weight:700;color:var(--muted);text-align:center;white-space:nowrap}
+  .tbl .tt{flex:0 0 66px;font-size:12.5px;font-weight:800;text-align:center;white-space:nowrap}
+  .tbl .del{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#8b9a94;
+    font-size:11px;font-weight:800;font-family:inherit;padding:0;line-height:1}
+  .sum{margin-top:10px;background:#fff;border:1px solid #cfe9dd;border-radius:14px;padding:12px 13px;display:flex;align-items:baseline;justify-content:space-between}
+  .sum>span{font-size:13px;font-weight:800;color:var(--muted)}
+  .sum b{font-size:26px;font-weight:800;color:var(--green-d);letter-spacing:-.5px}
+  .sum b .u{font-size:12px;font-weight:800;color:#3d5a4f;margin-inline-start:4px;letter-spacing:0}
+  .empty{text-align:center;color:var(--muted);font-size:13px;font-weight:800;padding:26px 10px}
+  .modal{position:fixed;inset:0;background:rgba(15,31,26,.45);display:flex;align-items:flex-end;justify-content:center;z-index:60}
+  .sheet{width:min(496px,100%);background:#fff;border-radius:20px 20px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom))}
+  .sheet h3{margin:2px 4px 10px;font-size:15px;font-weight:800}
+  .sheet .row{display:flex;gap:8px;margin-top:8px}
+  .sheet .row button{flex:1;height:46px;border-radius:13px;border:1.5px solid #cfe9dd;background:#fff;color:var(--green-d);
+    font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
+  .sheet .row button.p{background:var(--green);border-color:var(--green);color:#fff}
+  .sheet input{width:100%;border:2px solid var(--line);border-radius:12px;padding:11px 12px;font-family:inherit;font-size:17px;font-weight:800;
+    color:var(--ink);outline:none;background:#fbfdfc}
+  .sheet input:focus{border-color:var(--green);background:var(--green-l)}
+  .hidden{display:none!important}
+  @media print{
+    body{background:#fff;height:auto;overflow:visible}
+    #app{max-width:none;height:auto;padding:0}
+    header,.bar,.modal,.card .del,.tbl .del,.lbl{display:none!important}
+    .scroll{overflow:visible;padding:0}
+    .tbl,.sum{border-color:#bbb;border-radius:8px}
+    .tbl .hd{background:#eee;color:#000}
+    .view{display:block!important}
+    #v-home,#v-survey{display:none!important}
+    #v-table{display:block!important}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="back hidden" id="back">›</button>
+    <span class="mark" id="mark">ح</span>
+    <h1 id="htitle">حصر</h1>
+  </header>
+
+  <div class="view" id="v-home">
+    <div class="scroll" id="homeList"></div>
+    <div class="bar" id="barHome">
+      <button class="prim" id="newProject">+ حصر جديد</button>
+    </div>
+  </div>
+
+  <div class="view hidden" id="v-survey">
+    <div class="scroll" id="surveyScroll">
+      <p class="lbl" id="sProj"></p>
+      <p class="lbl">البند</p>
+      <div class="items" id="items"></div>
+      <div class="seg3" id="units"></div>
+      <div class="fields" id="fields"></div>
+      <div class="res"><span>الكمية</span><b id="qty">—</b></div>
+      <p class="note" id="qtyNote">&nbsp;</p>
+      <p class="lbl" style="margin-top:10px">سعر الوحدة</p>
+      <div class="fields"><div class="fl full"><span id="priceLbl">سعر الوحدة (ج.م)</span><input id="price" inputmode="decimal" type="text"></div></div>
+      <div class="sum" style="margin-top:10px"><span>إجمالي البند</span><b id="lineTotal">—</b></div>
+    </div>
+    <div class="bar">
+      <button class="ghost" id="home1">⌂ الرئيسية</button>
+      <button class="prim" id="addItem">أضف للجدول</button>
+    </div>
+  </div>
+
+  <div class="view hidden" id="v-table">
+    <div class="scroll" id="tableScroll">
+      <p class="lbl" id="tProj"></p>
+      <div class="tbl" id="rows"></div>
+      <div class="sum"><span>الإجمالي</span><b id="grand">—</b></div>
+    </div>
+    <div class="bar slim">
+      <button class="ghost" id="home2">⌂</button>
+      <button class="ghost" id="export">تصدير</button>
+      <button class="prim" id="addFromTable">+ بند</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'hasr-v1';
+
+  var KINDS = [
+    { k: 'خرسانة', u: ['م³', 'م.ط', 'مقطوعية'], hot: 1 },
+    { k: 'حديد', u: ['طن', 'م.ط', 'مقطوعية'], hot: 1 },
+    { k: 'محارة', u: ['م²', 'مقطوعية'], hot: 1 },
+    { k: 'دهان', u: ['م²', 'مقطوعية'], hot: 1 },
+    { k: 'سيراميك', u: ['م²', 'مقطوعية'], hot: 1 },
+    { k: 'بلوك', u: ['عدد', 'م²', 'مقطوعية'], hot: 1 },
+    { k: 'نجارة', u: ['م³', 'عدد ألواح', 'مقطوعية'], hot: 1 },
+    { k: 'عزل', u: ['م²', 'مقطوعية'], hot: 1 },
+    { k: 'أبواب وشبابيك', u: ['عدد', 'م²', 'مقطوعية'] },
+    { k: 'أسقف جبس', u: ['م²', 'م.ط', 'مقطوعية'] },
+    { k: 'سباكة', u: ['عدد', 'م.ط', 'مقطوعية'] },
+    { k: 'كهرباء', u: ['عدد', 'م.ط', 'مقطوعية'] },
+    { k: 'رخام وجرانيت', u: ['م²', 'م.ط', 'مقطوعية'] },
+    { k: 'أعمال ترابية وحفر', u: ['م³', 'مقطوعية'] },
+    { k: 'هدم ونقل مخلفات', u: ['م³', 'م²', 'مقطوعية'] },
+    { k: 'مصنعيات عامة', u: ['مقطوعية'] }
+  ];
+  var UNITF = {
+    'م³': [['l', 'الطول (م)'], ['w', 'العرض (م)'], ['h', 'الارتفاع (م)']],
+    'م²': [['l', 'الطول (م)'], ['w', 'العرض (م)']],
+    'م.ط': [['l', 'الطول (م)']],
+    'طن': [['l', 'الوزن (طن)']],
+    'عدد': [],
+    'عدد ألواح': [],
+    'مقطوعية': []
+  };
+  var COUNT_UNITS = { 'عدد': 1, 'عدد ألواح': 1, 'مقطوعية': 1 };
+
+  function num(s) {
+    var v = parseFloat(String(s == null ? '' : s).replace(/,/g, ''));
+    return isFinite(v) ? v : 0;
+  }
+  function fmt(v, d) {
+    if (!isFinite(v)) return '—';
+    var s = v.toFixed(d == null ? 2 : d);
+    if (s.indexOf('.') > -1) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    var p = s.split('.');
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return p.join('.');
+  }
+  function money(v) { return fmt(Math.round(v), 0); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  /* ====== التخزين ====== */
+  var db = { projects: [] };
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) { var d = JSON.parse(raw); if (d && d.projects) db = d; }
+    } catch (e) { }
+    if (!db.projects.length) seed();
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { }
+  }
+  function seed() {
+    var p = { id: uid(), name: 'فيلا ملاك — الدور الأرضي', items: [], at: Date.now() };
+    db.projects.push(p);
+    save();
+  }
+  function proj(id) {
+    for (var i = 0; i < db.projects.length; i++) if (db.projects[i].id === id) return db.projects[i];
+    return null;
+  }
+  function projTotal(p) {
+    var t = 0;
+    for (var i = 0; i < p.items.length; i++) t += p.items[i].qty * p.items[i].price;
+    return t;
+  }
+
+  /* ====== التنقل ====== */
+  var st = { view: 'home', pid: null, kind: 0, unit: '', vals: {}, price: '', editId: null };
+
+  function show(v) {
+    st.view = v;
+    $('v-home').classList.toggle('hidden', v !== 'home');
+    $('v-survey').classList.toggle('hidden', v !== 'survey');
+    $('v-table').classList.toggle('hidden', v !== 'table');
+    $('back').classList.toggle('hidden', v === 'home');
+    $('mark').classList.toggle('hidden', v !== 'home');
+    $('htitle').textContent = v === 'home' ? 'حصر' : (v === 'survey' ? (st.editId ? 'تعديل بند' : 'حصر جديد') : 'الحصر');
+  }
+
+  /* ====== الرئيسية ====== */
+  function renderHome() {
+    var h = '', i, p;
+    if (!db.projects.length) h = '<div class="empty">مفيش مشاريع — دوس «+ حصر جديد»</div>';
+    for (i = 0; i < db.projects.length; i++) {
+      p = db.projects[i];
+      h += '<div class="card" data-open="' + p.id + '">'
+        + '<div class="grow"><div class="nm">' + esc(p.name) + '</div><div class="mt">' + p.items.length + ' بنود</div></div>'
+        + '<div class="tot">' + money(projTotal(p)) + '<span class="u">ج.م</span></div>'
+        + '<button class="del" data-delproj="' + p.id + '">✕</button></div>';
+    }
+    $('homeList').innerHTML = h;
+  }
+
+  /* ====== شاشة البند ====== */
+  function kindIdx(k) {
+    for (var i = 0; i < KINDS.length; i++) if (KINDS[i].k === k) return i;
+    return 0;
+  }
+  function itemById(p, id) {
+    for (var i = 0; i < p.items.length; i++) if (p.items[i].id === id) return p.items[i];
+    return null;
+  }
+  function fieldHTML(k, lab, val) {
+    return '<div class="fl"><button class="x" data-x="' + k + '">✕</button><span>' + lab + '</span>'
+      + '<input data-f="' + k + '" inputmode="decimal" type="text" value="' + esc(val == null ? '' : val) + '"></div>';
+  }
+  function renderItems() {
+    var h = '', i, grp = '<div class="grp">الأكثر استخدامًا</div>';
+    for (i = 0; i < KINDS.length; i++) {
+      if (i === 8) grp += '<div class="grp">باقي البنود</div>';
+      grp += '<button data-k="' + i + '"' + (i === st.kind ? ' class="on"' : '') + '>' + KINDS[i].k + '</button>';
+    }
+    /* نخلي كل مجموعة في .chips لوحدها */
+    h = '<div class="grp">الأكثر استخدامًا</div><div class="chips" id="chipsHot">';
+    for (i = 0; i < 8; i++) h += '<button data-k="' + i + '"' + (i === st.kind ? ' class="on"' : '') + '>' + KINDS[i].k + '</button>';
+    h += '</div><div class="grp">باقي البنود</div><div class="chips" id="chipsRest">';
+    for (i = 8; i < KINDS.length; i++) h += '<button data-k="' + i + '"' + (i === st.kind ? ' class="on"' : '') + '>' + KINDS[i].k + '</button>';
+    h += '</div>';
+    $('items').innerHTML = h;
+  }
+  function renderUnits() {
+    var us = KINDS[st.kind].u, h = '', i;
+    for (i = 0; i < us.length; i++) {
+      h += '<button data-u="' + esc(us[i]) + '"' + (us[i] === st.unit ? ' class="on"' : '') + '>' + esc(us[i]) + '</button>';
+    }
+    $('units').innerHTML = h;
+  }
+  function renderFields() {
+    var set = UNITF[st.unit] || [], h = '', i, k, lab;
+    for (i = 0; i < set.length; i++) {
+      k = set[i][0]; lab = set[i][1];
+      h += fieldHTML(k, lab, st.vals[k]);
+    }
+    if (COUNT_UNITS[st.unit]) {
+      h += fieldHTML('n', st.unit === 'عدد ألواح' ? 'عدد الألواح' : 'العدد', st.vals.n);
+    } else {
+      h += fieldHTML('n', 'العدد', st.vals.n == null || st.vals.n === '' ? '1' : st.vals.n);
+    }
+    $('fields').innerHTML = h;
+    var ins = $('fields').querySelectorAll('input');
+    for (i = 0; i < ins.length; i++) {
+      ins[i].addEventListener('input', function () { st.vals[this.dataset.f] = this.value; compute(); });
+      ins[i].addEventListener('focus', function () { var t = this; setTimeout(function () { try { t.select(); } catch (e) { } }, 20); });
+    }
+    var xs = $('fields').querySelectorAll('.x');
+    for (i = 0; i < xs.length; i++) {
+      xs[i].addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        st.vals[this.dataset.x] = '';
+        var inp = $('fields').querySelector('input[data-f="' + this.dataset.x + '"]');
+        if (inp) { inp.value = ''; inp.focus(); }
+        compute();
+      });
+    }
+  }
+  function baseQty() {
+    var v = st.vals, u = st.unit;
+    if (u === 'م³') return num(v.l) * num(v.w) * num(v.h);
+    if (u === 'م²') return num(v.l) * num(v.w);
+    if (u === 'م.ط') return num(v.l);
+    if (u === 'طن') return num(v.l);
+    return num(v.n);
+  }
+  function itemQty() {
+    var b = baseQty();
+    if (COUNT_UNITS[st.unit]) return b;
+    var n = num(st.vals.n); if (n <= 0) n = 1;
+    return b * n;
+  }
+  function compute() {
+    var q = itemQty(), b = baseQty(), p = num(st.price), u = st.unit;
+    $('qty').innerHTML = (q > 0 ? fmt(q, 3) : '—') + (q > 0 ? '<span class="u">' + esc(u) + '</span>' : '');
+    if (!COUNT_UNITS[u] && num(st.vals.n) > 1 && b > 0) {
+      $('qtyNote').textContent = 'العدد ' + fmt(num(st.vals.n), 0) + ' × ' + fmt(b, 3) + ' ' + u;
+    } else { $('qtyNote').innerHTML = '&nbsp;'; }
+    $('priceLbl').textContent = 'سعر الوحدة (ج.م) — ' + u;
+    $('lineTotal').innerHTML = (q > 0 && p > 0) ? money(q * p) + '<span class="u">ج.م</span>' : '—';
+  }
+  function openSurvey(pid, editId) {
+    var p = proj(pid);
+    if (!p) return;
+    st.pid = pid; st.editId = editId || null; st.price = ''; st.vals = {};
+    if (editId) {
+      var it = itemById(p, editId);
+      if (it) {
+        st.kind = kindIdx(it.kind); st.unit = it.unit;
+        st.vals = {}; for (var k in (it.vals || {})) st.vals[k] = it.vals[k];
+        st.price = it.price ? String(it.price) : '';
+      }
+    } else {
+      st.kind = 0; st.unit = KINDS[0].u[0];
+    }
+    $('sProj').textContent = p.name;
+    $('price').value = st.price;
+    $('addItem').textContent = editId ? 'احفظ التعديل' : 'أضف للجدول';
+    renderItems(); renderUnits(); renderFields(); compute();
+    show('survey');
+    $('surveyScroll').scrollTop = 0;
+  }
+
+  /* ====== الجدول ====== */
+  function renderTable() {
+    var p = proj(st.pid);
+    if (!p) { show('home'); return; }
+    $('tProj').textContent = p.name;
+    var h = '', i, it;
+    if (!p.items.length) {
+      h = '<div class="empty">مفيش بنود — دوس «+ بند»</div>';
+    } else {
+      h += '<div class="hd"><span class="nm">البند</span><span class="q">الكمية</span><span class="pr">السعر</span><span class="tt">الإجمالي</span><span class="del" style="visibility:hidden">✕</span></div>';
+      for (i = 0; i < p.items.length; i++) {
+        it = p.items[i];
+        h += '<div class="rw" data-edit="' + it.id + '">'
+          + '<span class="nm">' + esc(it.kind) + '</span>'
+          + '<span class="q">' + fmt(it.qty, 2) + ' ' + esc(it.unit) + '</span>'
+          + '<span class="pr">' + money(it.price) + '</span>'
+          + '<span class="tt">' + money(it.qty * it.price) + '</span>'
+          + '<button class="del" data-delitem="' + it.id + '">✕</button></div>';
+      }
+    }
+    $('rows').innerHTML = h;
+    $('grand').innerHTML = money(projTotal(p)) + '<span class="u">ج.م</span>';
+  }
+  function openTable(pid) {
+    st.pid = pid; st.editId = null;
+    renderTable(); show('table');
+    $('tableScroll').scrollTop = 0;
+  }
+
+  /* ====== التصدير ====== */
+  function reportText() {
+    var p = proj(st.pid), lines = [], i, it;
+    lines.push(p.name);
+    for (i = 0; i < p.items.length; i++) {
+      it = p.items[i];
+      lines.push('• ' + it.kind + ': ' + fmt(it.qty, 2) + ' ' + it.unit + ' × ' + money(it.price) + ' = ' + money(it.qty * it.price) + ' ج.م');
+    }
+    lines.push('الإجمالي: ' + money(projTotal(p)) + ' ج.م');
+    return lines.join('\n');
+  }
+  function drawImage() {
+    var p = proj(st.pid), W = 760, pad = 34, rowH = 52;
+    var h = 190 + rowH * (p.items.length + 1) + 96;
+    var c = document.createElement('canvas');
+    c.width = W; c.height = h;
+    var g = c.getContext('2d');
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, h);
+    g.fillStyle = '#00a86b'; g.fillRect(0, 0, W, 12);
+    g.direction = 'rtl'; g.textAlign = 'right';
+    g.fillStyle = '#0f1f1a'; g.font = '800 34px system-ui, Tahoma, sans-serif';
+    g.fillText(p.name, W - pad, 74);
+    g.fillStyle = '#6b7d76'; g.font = '700 20px system-ui, Tahoma, sans-serif';
+    g.fillText('حصر — ' + new Date().toLocaleDateString('ar-EG'), W - pad, 108);
+    var y = 150;
+    g.fillStyle = '#e7f7f0'; g.fillRect(pad, y - 34, W - pad * 2, 46);
+    g.fillStyle = '#008a57'; g.font = '800 19px system-ui, Tahoma, sans-serif';
+    g.fillText('البند', W - pad - 10, y - 3);
+    g.textAlign = 'center';
+    g.fillText('الكمية', W * 0.42, y - 3);
+    g.fillText('السعر', W * 0.26, y - 3);
+    g.fillText('الإجمالي', W * 0.12, y - 3);
+    g.textAlign = 'right';
+    for (var i = 0; i < p.items.length; i++) {
+      var it = p.items[i];
+      y += rowH;
+      g.strokeStyle = '#e7ecea'; g.beginPath(); g.moveTo(pad, y - 30); g.lineTo(W - pad, y - 30); g.stroke();
+      g.fillStyle = '#0f1f1a'; g.font = '800 22px system-ui, Tahoma, sans-serif';
+      g.textAlign = 'right'; g.fillText(it.kind, W - pad - 10, y + 4);
+      g.fillStyle = '#3d5a4f'; g.font = '700 20px system-ui, Tahoma, sans-serif';
+      g.textAlign = 'center';
+      g.fillText(fmt(it.qty, 2) + ' ' + it.unit, W * 0.42, y + 4);
+      g.fillText(money(it.price), W * 0.26, y + 4);
+      g.fillStyle = '#0f1f1a'; g.font = '800 21px system-ui, Tahoma, sans-serif';
+      g.fillText(money(it.qty * it.price), W * 0.12, y + 4);
+    }
+    y += rowH + 6;
+    g.fillStyle = '#e7f7f0'; g.fillRect(pad, y - 26, W - pad * 2, 62);
+    g.fillStyle = '#6b7d76'; g.font = '800 20px system-ui, Tahoma, sans-serif';
+    g.textAlign = 'right'; g.fillText('الإجمالي', W - pad - 12, y + 14);
+    g.fillStyle = '#008a57'; g.font = '800 34px system-ui, Tahoma, sans-serif';
+    g.textAlign = 'left'; g.fillText(money(projTotal(p)) + ' ج.م', pad + 12, y + 16);
+    return c;
+  }
+  function shareImage() {
+    var c = drawImage();
+    c.toBlob(function (blob) {
+      if (!blob) return;
+      var p = proj(st.pid);
+      var file = new File([blob], 'hasr.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: p.name }).catch(function () { });
+      } else {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'hasr-' + Date.now() + '.png';
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+    }, 'image/png');
+    closeModal();
+  }
+  function shareText() {
+    var t = reportText();
+    if (navigator.share) {
+      navigator.share({ text: t }).catch(function () { });
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(t).then(function () { toast('اتنسخ'); }, function () { toast('مش قادر أنسخ'); });
+    } else { toast('مش مدعوم'); }
+    closeModal();
+  }
+  function toast(msg) {
+    var d = document.createElement('div');
+    d.textContent = msg;
+    d.style.cssText = 'position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:#0f1f1a;color:#fff;' +
+      'padding:10px 18px;border-radius:12px;font-weight:800;font-size:14px;z-index:90';
+    document.body.appendChild(d);
+    setTimeout(function () { d.remove(); }, 1600);
+  }
+  function exportSheet() {
+    openModal('<h3>تصدير الحصر</h3>'
+      + '<div class="row"><button class="p" id="exImg">صورة</button><button id="exTxt">نص</button><button id="exPdf">PDF</button></div>'
+      + '<div class="row"><button id="exClose">اقفل</button></div>');
+    $('exImg').onclick = shareImage;
+    $('exTxt').onclick = shareText;
+    $('exPdf').onclick = function () { closeModal(); setTimeout(function () { window.print(); }, 120); };
+    $('exClose').onclick = closeModal;
+  }
+
+  /* ====== المودال ====== */
+  function openModal(html) { $('sheet').innerHTML = html; $('modal').classList.remove('hidden'); }
+  function closeModal() { $('modal').classList.add('hidden'); $('sheet').innerHTML = ''; }
+  $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeModal(); });
+
+  function newProjectSheet() {
+    openModal('<h3>اسم الحصر</h3>'
+      + '<input id="pname" type="text" placeholder="فيلا ملاك — الدور الأرضي">'
+      + '<div class="row"><button class="p" id="pOk">تمام</button><button id="pNo">إلغاء</button></div>');
+    var inp = $('pname');
+    setTimeout(function () { try { inp.focus(); } catch (e) { } }, 120);
+    $('pOk').onclick = function () {
+      var name = (inp.value || '').trim() || 'حصر جديد';
+      var p = { id: uid(), name: name, items: [], at: Date.now() };
+      db.projects.unshift(p); save(); closeModal(); renderHome();
+      openSurvey(p.id, null);
+    };
+    $('pNo').onclick = closeModal;
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') $('pOk').click(); });
+  }
+
+  /* ====== الأحداث ====== */
+  $('homeList').addEventListener('click', function (e) {
+    var del = e.target.closest('[data-delproj]');
+    if (del) {
+      e.stopPropagation();
+      var pid = del.dataset.delproj, p = proj(pid);
+      if (p && confirm('تمسح «' + p.name + '»؟')) {
+        db.projects = db.projects.filter(function (x) { return x.id !== pid; });
+        save(); renderHome();
+      }
+      return;
+    }
+    var card = e.target.closest('[data-open]');
+    if (card) openTable(card.dataset.open);
+  });
+
+  $('items').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-k]');
+    if (!b) return;
+    st.kind = parseInt(b.dataset.k, 10);
+    st.unit = KINDS[st.kind].u[0];
+    renderItems(); renderUnits(); renderFields(); compute();
+  });
+  $('units').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-u]');
+    if (!b) return;
+    st.unit = b.dataset.u;
+    renderUnits(); renderFields(); compute();
+  });
+  $('price').addEventListener('input', function () { st.price = this.value; compute(); });
+  $('price').addEventListener('focus', function () { var t = this; setTimeout(function () { try { t.select(); } catch (e) { } }, 20); });
+
+  $('addItem').addEventListener('click', function () {
+    var p = proj(st.pid);
+    if (!p) return;
+    var q = itemQty();
+    if (!(q > 0)) { toast('اكتب الأبعاد أو العدد'); return; }
+    var vals = {}; for (var k in st.vals) vals[k] = st.vals[k];
+    if (st.editId) {
+      var it = itemById(p, st.editId);
+      if (it) {
+        it.kind = KINDS[st.kind].k; it.unit = st.unit; it.vals = vals;
+        it.qty = q; it.price = num(st.price);
+      }
+      st.editId = null;
+    } else {
+      p.items.push({ id: uid(), kind: KINDS[st.kind].k, unit: st.unit, vals: vals, qty: q, price: num(st.price) });
+    }
+    save();
+    openTable(p.id);
+  });
+
+  $('rows').addEventListener('click', function (e) {
+    var del = e.target.closest('[data-delitem]');
+    var p = proj(st.pid);
+    if (!p) return;
+    if (del) {
+      e.stopPropagation();
+      var id = del.dataset.delitem;
+      if (confirm('تمسح البند ده؟')) {
+        p.items = p.items.filter(function (x) { return x.id !== id; });
+        save(); renderTable();
+      }
+      return;
+    }
+    var row = e.target.closest('[data-edit]');
+    if (row) openSurvey(p.id, row.dataset.edit);
+  });
+
+  $('back').addEventListener('click', function () {
+    if (st.view === 'survey') openTable(st.pid);
+    else { renderHome(); show('home'); }
+  });
+  $('home1').addEventListener('click', function () { renderHome(); show('home'); });
+  $('home2').addEventListener('click', function () { renderHome(); show('home'); });
+  $('newProject').addEventListener('click', newProjectSheet);
+  $('addFromTable').addEventListener('click', function () { openSurvey(st.pid, null); });
+  $('export').addEventListener('click', exportSheet);
+
+  /* ====== البداية ====== */
+  load();
+  renderHome();
+  show('home');
+
+  window.addEventListener('beforeinstallprompt', function () {
+    try { document.documentElement.setAttribute('data-installable', '1'); } catch (e) { }
+  });
+  window.addEventListener('appinstalled', function () {
+    try { document.documentElement.setAttribute('data-installed', '1'); } catch (e) { }
+  });
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });
+  }
+})();
+</script>
+</body>
+</html>
