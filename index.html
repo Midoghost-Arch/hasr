@@ -259,7 +259,7 @@
     if (!db.projects.length) h = '<div class="empty">مفيش مشاريع — دوس «+ حصر جديد»</div>';
     for (i = 0; i < db.projects.length; i++) {
       p = db.projects[i];
-      h += '<div class="card" data-open="' + p.id + '">'
+      h += '<div class="card" data-open="' + p.id + '" role="button" tabindex="0" aria-label="افتح ' + esc(p.name) + '">'
         + '<div class="grow"><div class="nm">' + esc(p.name) + '</div><div class="mt">' + p.items.length + ' بنود</div></div>'
         + '<div class="tot">' + money(projTotal(p)) + '<span class="u">ج.م</span></div>'
         + '<button class="del" data-delproj="' + p.id + '">✕</button></div>';
