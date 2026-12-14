@@ -107,6 +107,8 @@
     .view{display:block!important}
     #v-home,#v-survey{display:none!important}
     #v-table{display:block!important}
+    #tProj{display:block!important;color:#000;font-weight:800;font-size:19px;margin:0 0 10px}
+    .tbl .rw{page-break-inside:avoid}
   }
 </style>
 </head>
@@ -135,7 +137,7 @@
       <div class="res"><span>الكمية</span><b id="qty">—</b></div>
       <p class="note" id="qtyNote">&nbsp;</p>
       <p class="lbl" style="margin-top:10px">سعر الوحدة</p>
-      <div class="fields"><div class="fl full"><span id="priceLbl">سعر الوحدة (ج.م)</span><input id="price" inputmode="decimal" type="text"></div></div>
+      <div class="fields"><div class="fl full"><span id="priceLbl">سعر الوحدة (ج.م)</span><input aria-label="سعر الوحدة" id="price" inputmode="decimal" type="text"></div></div>
       <div class="sum" style="margin-top:10px"><span>إجمالي البند</span><b id="lineTotal">—</b></div>
     </div>
     <div class="bar">
