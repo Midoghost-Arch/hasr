@@ -278,7 +278,7 @@
   }
   function fieldHTML(k, lab, val) {
     return '<div class="fl"><button class="x" data-x="' + k + '">✕</button><span>' + lab + '</span>'
-      + '<input data-f="' + k + '" inputmode="decimal" type="text" value="' + esc(val == null ? '' : val) + '"></div>';
+      + '<input data-f="' + k + '" aria-label="' + lab + '" inputmode="decimal" type="text" value="' + esc(val == null ? '' : val) + '"></div>';
   }
   function renderItems() {
     var h = '', i, grp = '<div class="grp">الأكثر استخدامًا</div>';
@@ -386,7 +386,7 @@
       h += '<div class="hd"><span class="nm">البند</span><span class="q">الكمية</span><span class="pr">السعر</span><span class="tt">الإجمالي</span><span class="del" style="visibility:hidden">✕</span></div>';
       for (i = 0; i < p.items.length; i++) {
         it = p.items[i];
-        h += '<div class="rw" data-edit="' + it.id + '">'
+        h += '<div class="rw" data-edit="' + it.id + '" role="button" tabindex="0" aria-label="تعديل ' + esc(it.kind) + '">'
           + '<span class="nm">' + esc(it.kind) + '</span>'
           + '<span class="q">' + fmt(it.qty, 2) + ' ' + esc(it.unit) + '</span>'
           + '<span class="pr">' + money(it.price) + '</span>'
