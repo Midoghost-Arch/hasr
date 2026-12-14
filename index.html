@@ -123,6 +123,7 @@
   <div class="view" id="v-home">
     <div class="scroll" id="homeList"></div>
     <div class="bar" id="barHome">
+      <button class="ghost" id="instBtn">ثبّت التطبيق</button>
       <button class="prim" id="newProject">+ حصر جديد</button>
     </div>
   </div>
@@ -227,8 +228,16 @@
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { }
   }
+  function migrate() {
+    var ch = false, i, p;
+    for (i = 0; i < db.projects.length; i++) {
+      p = db.projects[i];
+      if (p && p.name && p.name.indexOf('\u0645\u0644\u0627\u0643') > -1) { p.name = p.name.replace(/\u0645\u0644\u0627\u0643/g, 'محمود'); ch = true; }
+    }
+    if (ch) save();
+  }
   function seed() {
-    var p = { id: uid(), name: 'فيلا ملاك — الدور الأرضي', items: [], at: Date.now() };
+    var p = { id: uid(), name: 'فيلا محمود — الدور الأرضي', items: [], at: Date.now() };
     db.projects.push(p);
     save();
   }
@@ -519,7 +528,7 @@
 
   function newProjectSheet() {
     openModal('<h3>اسم الحصر</h3>'
-      + '<input id="pname" type="text" placeholder="فيلا ملاك — الدور الأرضي">'
+      + '<input id="pname" type="text" placeholder="فيلا محمود — الدور الأرضي">'
       + '<div class="row"><button class="p" id="pOk">تمام</button><button id="pNo">إلغاء</button></div>');
     var inp = $('pname');
     setTimeout(function () { try { inp.focus(); } catch (e) { } }, 120);
@@ -614,14 +623,33 @@
 
   /* ====== البداية ====== */
   load();
+  migrate();
   renderHome();
   show('home');
 
-  window.addEventListener('beforeinstallprompt', function () {
-    try { document.documentElement.setAttribute('data-installable', '1'); } catch (e) { }
+  var installEvt = null, instBtn = $('instBtn');
+  function standalone() {
+    try { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
+    catch (e) { return false; }
+  }
+  if (standalone()) instBtn.classList.add('hidden');
+  window.addEventListener('beforeinstallprompt', function (e) {
+    try { e.preventDefault(); } catch (err) { }
+    installEvt = e;
+    try { document.documentElement.setAttribute('data-installable', '1'); } catch (err) { }
+    try { instBtn.classList.remove('hidden'); } catch (err) { }
+  });
+  instBtn.addEventListener('click', function () {
+    if (!installEvt) { toast('من قائمة المتصفح ⋮ اختار «إضافة إلى الشاشة الرئيسية»'); return; }
+    installEvt.prompt();
+    installEvt.userChoice.then(function (r) {
+      if (r && r.outcome === 'accepted') { instBtn.classList.add('hidden'); toast('اتثبت — دوّر على أيقونة حصر'); }
+      installEvt = null;
+    }, function () { installEvt = null; });
   });
   window.addEventListener('appinstalled', function () {
     try { document.documentElement.setAttribute('data-installed', '1'); } catch (e) { }
+    try { instBtn.classList.add('hidden'); } catch (e) { }
   });
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });
