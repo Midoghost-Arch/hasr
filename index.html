@@ -457,6 +457,7 @@
     g.textAlign = 'left'; g.fillText(money(projTotal(p)) + ' ج.م', pad + 12, y + 16);
     return c;
   }
+  window.__hasrImage = drawImage; /* للفحص البصري لصورة التصدير */
   function shareImage() {
     var c = drawImage();
     c.toBlob(function (blob) {
