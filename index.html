@@ -460,30 +460,38 @@
     return c;
   }
   window.__hasrImage = drawImage; /* للفحص البصري لصورة التصدير */
+  function downloadImage(blob) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'hasr-' + Date.now() + '.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    toast('الصورة نزلت');
+  }
   function shareImage() {
     var c = drawImage();
     c.toBlob(function (blob) {
-      if (!blob) return;
+      if (!blob) { toast('مش قادر أعمل الصورة'); return; }
       var p = proj(st.pid);
       var file = new File([blob], 'hasr.png', { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: p.name }).catch(function () { });
+        navigator.share({ files: [file], title: p.name }).catch(function () { downloadImage(blob); });
       } else {
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'hasr-' + Date.now() + '.png';
-        document.body.appendChild(a); a.click(); a.remove();
+        downloadImage(blob);
       }
     }, 'image/png');
     closeModal();
   }
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { toast('النص اتنسخ'); }, function () { toast('مش قادر أنسخ'); });
+    } else { toast('مش مدعوم'); }
+  }
   function shareText() {
     var t = reportText();
     if (navigator.share) {
-      navigator.share({ text: t }).catch(function () { });
-    } else if (navigator.clipboard) {
-      navigator.clipboard.writeText(t).then(function () { toast('اتنسخ'); }, function () { toast('مش قادر أنسخ'); });
-    } else { toast('مش مدعوم'); }
+      navigator.share({ text: t }).catch(function () { copyText(t); });
+    } else { copyText(t); }
     closeModal();
   }
   function toast(msg) {
